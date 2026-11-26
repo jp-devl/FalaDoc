@@ -44,7 +44,7 @@ export function MicBotao({
         onClick={onClick}
         className={`relative z-10 gap-2 rounded-full shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-95 ${
           grande ? "px-6" : "h-8 px-3 text-xs"
-        } ${ouvindo ? "voza-mic-ouvindo ring-2 ring-destructive/35 ring-offset-2 ring-offset-background" : ""}`}
+        } ${ouvindo ? "voza-mic-ouvindo ring-2 ring-cta/40 ring-offset-2 ring-offset-background" : ""}`}
       >
         {processando ? (
           <Loader2 className={`${icone} animate-spin`} />

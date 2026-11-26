@@ -1,19 +1,23 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from "react";
 import {
+  ArrowRight,
+  CalendarDays,
+  CircleCheck,
+  Clock,
+  FileBadge,
+  FileCheck2,
+  FileImage,
+  FileText,
+  FileType,
   FileUp,
+  Inbox,
   LogOut,
+  Mic,
+  MoreHorizontal,
+  ShieldCheck,
   Sparkles,
   Trash2,
-  FileText,
-  MoreHorizontal,
-  ArrowRight,
-  Inbox,
-  ShieldCheck,
-  FileCheck2,
-  CircleCheck,
-  CalendarDays,
-  Clock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Marca } from "@/components/marca";
@@ -32,7 +36,10 @@ import { MODELO_EXEMPLO } from "@/lib/modelo-exemplo";
 import { mensagemErro } from "@/lib/erros";
 import { ConsoleLeitura } from "@/components/console-leitura";
 import { EsqueletoFormulario } from "@/components/esqueleto-formulario";
+import { OndaVozAwwards } from "@/components/onda-voz-awwwards";
 
+/* A cena 3D só entra no bundle quando há desktop, movimento permitido e recursos suficientes. */
+const CenaUploadModelos = lazy(() => import("@/components/cena-upload-modelos"));
 
 export const Route = createFileRoute("/_authenticated/modelos")({
   head: () => ({
@@ -75,11 +82,50 @@ const FAMILIAS: Array<[RegExp, string]> = [
   [/\.(exe|dmg|apk|app)$/i, "é um programa, não um documento"],
 ];
 
+type CategoriaDocumento = "word" | "pdf" | "texto" | "imagem" | "modelo";
+
+/* Ícones e cores por tipo de arquivo, sempre com tokens da identidade FalaDoc. */
+const CATEGORIAS: Record<CategoriaDocumento, { Icone: typeof FileText; estilo: string }> = {
+  word: {
+    Icone: FileType,
+    estilo:
+      "border-brand-blue/15 bg-brand-blue-tint text-brand-blue-deep dark:border-brand-blue/25 dark:bg-brand-blue/10 dark:text-brand-blue-bright",
+  },
+  pdf: {
+    Icone: FileBadge,
+    estilo:
+      "border-brand-orange/20 bg-brand-orange/10 text-brand-orange-deep dark:border-brand-orange/25 dark:text-brand-orange",
+  },
+  texto: {
+    Icone: FileText,
+    estilo: "border-border/70 bg-muted text-muted-foreground",
+  },
+  imagem: {
+    Icone: FileImage,
+    estilo:
+      "border-brand-blue/15 bg-brand-blue-tint text-brand-blue-deep dark:border-brand-blue/25 dark:bg-brand-blue/10 dark:text-brand-blue-bright",
+  },
+  modelo: {
+    Icone: FileText,
+    estilo: "border-border/70 bg-muted text-muted-foreground",
+  },
+};
+
+function categoriaDocumento(nomeArquivo: string): CategoriaDocumento {
+  const nome = nomeArquivo.toLowerCase();
+  if (/\.(doc|docx)$/.test(nome)) return "word";
+  if (/\.pdf$/.test(nome)) return "pdf";
+  if (/\.(txt|md)$/.test(nome)) return "texto";
+  if (/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/.test(nome)) return "imagem";
+  return "modelo";
+}
+
 /** Valida o arquivo antes de enviar e devolve a mensagem de erro em português. */
 function validarArquivo(file: File): { erro: string; motivo: string } | null {
   const nome = file.name.toLowerCase();
   const ext = nome.slice(nome.lastIndexOf(".")) || "sem extensão";
-  const imagem = file.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(nome);
+  const imagem =
+    file.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(nome);
 
   if (file.size > 60 * 1024 * 1024) {
     return {
@@ -115,7 +161,7 @@ async function gerarCapa(file: File): Promise<Blob | null> {
     const canvas = document.createElement("canvas");
     if (ehPdf) {
       await import("@/lib/polyfill-pdfjs");
-  const pdfjs = await import("pdfjs-dist");
+      const pdfjs = await import("pdfjs-dist");
       const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
       pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
       const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -150,7 +196,62 @@ function Modelos() {
   const [nomeArquivo, setNomeArquivo] = useState("");
   const [erro, setErro] = useState<{ erro: string; motivo: string } | null>(null);
   const [arrastando, setArrastando] = useState(false);
+  const [mostrarCena, setMostrarCena] = useState(false);
+  const [waveEnergy, setWaveEnergy] = useState(0.5);
+  const [ondaAtiva, setOndaAtiva] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const ponteiroRaf = useRef(0);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const movimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const atualizar = () => {
+      const nucleos = navigator.hardwareConcurrency ?? 8;
+      const memoria = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+      setMostrarCena(desktop.matches && !movimento.matches && nucleos >= 4 && memoria >= 4);
+    };
+    atualizar();
+    desktop.addEventListener("change", atualizar);
+    movimento.addEventListener("change", atualizar);
+    return () => {
+      desktop.removeEventListener("change", atualizar);
+      movimento.removeEventListener("change", atualizar);
+    };
+  }, []);
+
+  useEffect(() => () => window.cancelAnimationFrame(ponteiroRaf.current), []);
+
+  function agendarPonteiro(acao: () => void) {
+    if (ponteiroRaf.current) return;
+    ponteiroRaf.current = window.requestAnimationFrame(() => {
+      ponteiroRaf.current = 0;
+      acao();
+    });
+  }
+
+  function moverLuz(evento: PointerEvent<HTMLDivElement>) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const alvo = evento.currentTarget;
+    const retangulo = alvo.getBoundingClientRect();
+    const x = ((evento.clientX - retangulo.left) / retangulo.width) * 100;
+    const y = ((evento.clientY - retangulo.top) / retangulo.height) * 100;
+    agendarPonteiro(() => {
+      alvo.style.setProperty("--mouse-x", `${x}%`);
+      alvo.style.setProperty("--mouse-y", `${y}%`);
+    });
+  }
+
+  function moverCartao(evento: PointerEvent<HTMLElement>) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const alvo = evento.currentTarget;
+    const retangulo = alvo.getBoundingClientRect();
+    const x = evento.clientX - retangulo.left;
+    const y = evento.clientY - retangulo.top;
+    agendarPonteiro(() => {
+      alvo.style.setProperty("--card-x", `${x}px`);
+      alvo.style.setProperty("--card-y", `${y}px`);
+    });
+  }
 
   async function carregar() {
     const { data, error } = await supabase
@@ -211,7 +312,7 @@ function Modelos() {
       if (!uid) throw new Error("Sessão expirada. Entre novamente.");
 
       setEtapa("Guardando o arquivo…");
-      const path = `${uid}/${crypto.randomUUID()}-${file.name.replace(/[^\w.\-]+/g, "_")}`;
+      const path = `${uid}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]+/g, "_")}`;
       const up = await supabase.storage.from("documentos").upload(path, file);
       if (up.error) {
         throw new Error(
@@ -281,6 +382,13 @@ function Modelos() {
     void navigate({ to: "/modelo/$id", params: { id: data.id } });
   }
 
+  /** Abre a rota de preenchimento por voz já existente e pulsa a onda do dropzone. */
+  function startVoiceFilling(docId: string) {
+    setWaveEnergy(2.0);
+    setOndaAtiva(true);
+    void navigate({ to: "/modelo/$id", params: { id: docId } });
+  }
+
   async function excluir(id: string) {
     const { error } = await supabase.from("modelos").delete().eq("id", id);
     if (error) {
@@ -298,8 +406,8 @@ function Modelos() {
 
   return (
     <main className="min-h-screen bg-muted/60 pb-24">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-card/80 backdrop-blur-xl transition-colors">
-        <div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-card/90 backdrop-blur transition-colors">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="min-w-0 transition-transform duration-200 active:scale-95">
             <Marca tamanho="sm" />
           </Link>
@@ -318,15 +426,25 @@ function Modelos() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <div
+        onPointerMove={moverLuz}
+        className="faladoc-awwards-shell mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+      >
         <div className="animate-fade-in">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-medium uppercase tracking-wide text-primary">
-            <Sparkles className="size-3" /> Formulários por voz
-          </span>
-          <h1 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-blue/20 bg-brand-blue-tint px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-blue-deep dark:border-brand-blue/30 dark:bg-brand-blue/10 dark:text-brand-blue-bright">
+              <Sparkles className="size-3" /> Formulários por voz
+            </span>
+            {!carregando && modelos.length > 0 ? (
+              <span className="rounded-full border border-border/70 bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">
+                {modelos.length} {modelos.length === 1 ? "modelo" : "modelos"}
+              </span>
+            ) : null}
+          </div>
+          <h1 className="faladoc-hero-heading mt-4 font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
             Meus modelos
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             Envie um formulário em Word, PDF, texto ou foto. Eu descubro os campos e você preenche
             falando.
           </p>
@@ -363,57 +481,81 @@ function Modelos() {
             {!erro && <EsqueletoFormulario titulo={etapa || "Montando seu formulário…"} />}
           </div>
         ) : (
-          <div
+          <section
+            aria-labelledby="upload-titulo"
             onDragOver={(e) => {
               e.preventDefault();
               setArrastando(true);
+              setWaveEnergy(1.6);
+              setOndaAtiva(true);
             }}
-            onDragLeave={() => setArrastando(false)}
+            onDragLeave={() => {
+              setArrastando(false);
+              setWaveEnergy(0.5);
+              setOndaAtiva(false);
+            }}
             onDrop={(e) => {
               e.preventDefault();
               setArrastando(false);
+              setWaveEnergy(0.5);
+              setOndaAtiva(false);
               const f = e.dataTransfer.files?.[0];
               if (f) void enviarArquivo(f);
             }}
-            className={`group mt-6 animate-fade-in rounded-2xl border-2 border-dashed p-6 text-center shadow-sm transition-all duration-300 sm:p-8 ${
+            style={{ animationDelay: "90ms" }}
+            className={`faladoc-dropzone-glass animate-fade-in relative mt-8 overflow-hidden rounded-2xl border border-dashed p-6 text-center sm:p-10 ${
               arrastando
-                ? "-translate-y-0.5 border-primary bg-primary/10 shadow-lg"
-                : "border-primary/25 bg-card hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg active:translate-y-0 active:scale-[0.995]"
+                ? "is-dragging border-brand-blue bg-brand-blue/10"
+                : "border-brand-blue/25 bg-card hover:border-brand-blue/50"
             }`}
           >
-            <div className="mx-auto grid size-12 place-items-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-105">
-              <FileUp className={`size-6 ${arrastando ? "" : "animate-float"}`} />
-            </div>
-            <p className="mt-4 text-base font-semibold text-foreground">
-              Enviar um documento com lacunas
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              Word, PDF, texto ou foto — até 60 MB
-            </p>
-            <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:flex-row sm:justify-center">
-              <Button
-                size="lg"
-                onClick={() => inputRef.current?.click()}
-                className="h-12 gap-2 px-7 text-base shadow-lg shadow-primary/20"
+            {mostrarCena ? (
+              <Suspense fallback={null}>
+                <CenaUploadModelos />
+              </Suspense>
+            ) : null}
+            <OndaVozAwwards energia={waveEnergy} ativa={ondaAtiva} />
+            <div className="relative z-10">
+              <div className="mx-auto grid size-14 place-items-center rounded-2xl border border-brand-blue/15 bg-brand-blue-tint text-brand-blue-deep dark:border-brand-blue/25 dark:bg-brand-blue/10 dark:text-brand-blue-bright">
+                <FileUp className="size-6" strokeWidth={1.75} />
+              </div>
+              <h2
+                id="upload-titulo"
+                className="mt-5 font-heading text-xl font-bold text-foreground sm:text-2xl"
               >
-                <FileUp className="size-5" /> Escolher arquivo
-              </Button>
-              <Button
-                variant="ghost"
-                size="lg"
-                onClick={criarExemplo}
-                className="h-12 gap-2 px-6 text-sm text-muted-foreground hover:text-foreground"
-              >
-                <Sparkles className="size-4" /> Usar modelo de exemplo
-              </Button>
+                Envie seu documento
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Word, PDF, texto ou foto — até 60 MB
+              </p>
+              <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row">
+                <Button
+                  size="lg"
+                  onClick={() => inputRef.current?.click()}
+                  className="faladoc-btn-shimmer h-12 gap-2 px-7 text-base shadow-none hover:shadow-none"
+                >
+                  <FileUp className="size-5" /> Escolher arquivo
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={criarExemplo}
+                  className="faladoc-btn-shimmer h-12 gap-2 px-6 text-sm text-muted-foreground shadow-none hover:text-foreground hover:shadow-none"
+                >
+                  <Sparkles className="size-4" /> Usar modelo de exemplo
+                </Button>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                ou arraste e solte o arquivo aqui
+              </p>
             </div>
-            <p className="mt-4 hidden text-xs text-muted-foreground sm:block">
-              ou arraste e solte o arquivo aqui
-            </p>
-          </div>
+          </section>
         )}
 
-        <div className="mt-3 flex flex-col gap-2 rounded-2xl border border-border/60 bg-card/50 px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-5">
+        <div
+          style={{ animationDelay: "150ms" }}
+          className="animate-fade-in mt-4 flex flex-col gap-2 rounded-xl border border-border/60 bg-card/60 px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-1"
+        >
           <span className="flex items-center gap-2">
             <ShieldCheck className="size-3.5 shrink-0 text-primary" />
             Seus documentos são processados com segurança.
@@ -424,23 +566,33 @@ function Modelos() {
           </span>
         </div>
 
-
-        <div className="mt-9">
+        <div className="mt-12">
           {carregando ? (
-            <div className="space-y-3" aria-label="Carregando documentos">
+            <div
+              className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+              aria-label="Carregando documentos"
+            >
               {[0, 1, 2].map((i) => (
-                <div key={i} className="flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
-                  <div className="skeleton-shimmer size-11 shrink-0 rounded-xl bg-muted" />
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <div className="skeleton-shimmer h-3.5 rounded-md bg-muted" style={{ width: `${62 + i * 8}%` }} />
-                    <div className="skeleton-shimmer h-2.5 w-2/5 rounded-md bg-muted" />
+                <div key={i} className="h-40 rounded-2xl border border-border/70 bg-card p-5">
+                  <div className="flex items-start gap-3.5">
+                    <div className="skeleton-shimmer size-11 shrink-0 rounded-xl bg-muted" />
+                    <div className="min-w-0 flex-1 space-y-2.5 pt-1">
+                      <div
+                        className="skeleton-shimmer h-3.5 rounded-md bg-muted"
+                        style={{ width: `${62 + i * 8}%` }}
+                      />
+                      <div className="skeleton-shimmer h-2.5 w-2/5 rounded-md bg-muted" />
+                    </div>
                   </div>
-                  <div className="skeleton-shimmer size-9 rounded-xl bg-muted" />
+                  <div className="mt-8 flex gap-2">
+                    <div className="skeleton-shimmer h-5 w-20 rounded-md bg-muted" />
+                    <div className="skeleton-shimmer h-5 w-16 rounded-md bg-muted" />
+                  </div>
                 </div>
               ))}
             </div>
           ) : modelos.length === 0 ? (
-            <div className="animate-fade-in rounded-3xl border border-border/70 bg-card/60 px-6 py-12 text-center">
+            <div className="animate-fade-in rounded-2xl border border-dashed border-border/70 bg-card/60 px-6 py-14 text-center">
               <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-muted text-muted-foreground">
                 <Inbox className="size-5" />
               </div>
@@ -451,13 +603,15 @@ function Modelos() {
             </div>
           ) : (
             <>
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <h2 className="font-heading text-lg font-bold text-foreground sm:text-xl">
                   Documentos recentes
                 </h2>
-                <span className="text-xs text-muted-foreground">{modelos.length}</span>
+                <span className="rounded-full border border-border/70 bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                  {modelos.length} {modelos.length === 1 ? "documento" : "documentos"}
+                </span>
               </div>
-              <div className="space-y-3">
+              <div className="docs-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {modelos.map((m, i) => {
                   const campos = normalizarEstrutura(m.estrutura).reduce(
                     (n, s) => n + s.campos.length,
@@ -467,88 +621,117 @@ function Modelos() {
                   const tipo = nomeArq.includes(".")
                     ? nomeArq.slice(nomeArq.lastIndexOf(".") + 1).toUpperCase()
                     : "MODELO";
+                  const categoria = CATEGORIAS[categoriaDocumento(nomeArq)];
+                  const Icone = categoria.Icone;
                   const data = new Date(m.created_at).toLocaleDateString("pt-BR", {
                     day: "2-digit",
                     month: "short",
                     year: "numeric",
                   });
+                  const ultimoPreenchimento = m.preenchido_em
+                    ? new Date(m.preenchido_em).toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "short",
+                      })
+                    : null;
                   return (
-                    <div
+                    <article
                       key={m.id}
+                      onPointerMove={moverCartao}
                       style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
-                       className="animate-fade-in group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md active:translate-y-0 active:scale-[0.995]"
+                      className="doc-card cartao-modelo group flex min-h-[176px] min-w-0 flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-sm"
                     >
-                       <span className="absolute inset-y-3 left-0 w-0.5 rounded-r-full bg-primary/70 opacity-0 transition-opacity group-hover:opacity-100" />
-                      {m.capa_url ? (
-                        <img
-                          src={m.capa_url}
-                          alt=""
-                          aria-hidden="true"
-                          className="size-11 shrink-0 rounded-xl border border-border/70 bg-muted object-cover object-top shadow-sm transition-transform duration-200 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-primary/10 bg-primary/5 text-primary transition-transform duration-200 group-hover:scale-105">
-                          <FileText className="size-5" />
-                        </div>
-                      )}
-                      <Link to="/modelo/$id" params={{ id: m.id }} className="min-w-0 flex-1">
-                        <p className="truncate font-semibold text-foreground">{m.nome}</p>
-                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
-                          <span className="rounded-md bg-muted px-1.5 py-0.5 font-medium">
-                            {tipo}
-                          </span>
-                           <span className="inline-flex items-center gap-1"><CalendarDays className="size-3" />{data}</span>
-                          {campos > 0 ? <span>· {campos} campos</span> : null}
-                           <span className="inline-flex items-center gap-1 font-medium text-foreground/70"><CircleCheck className="size-3 text-primary" />Pronto</span>
-                          {m.preenchido_em ? (
+                      <div className="flex items-start gap-3.5">
+                        <span
+                          className={`relative grid size-11 shrink-0 place-items-center rounded-xl border transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${categoria.estilo}`}
+                        >
+                          {m.capa_url ? (
+                            <>
+                              <img
+                                src={m.capa_url}
+                                alt=""
+                                aria-hidden="true"
+                                className="size-full rounded-[10px] object-cover object-top"
+                              />
+                              <span
+                                className={`absolute -bottom-1.5 -right-1.5 grid size-6 place-items-center rounded-lg border border-border/70 bg-card ${categoria.estilo}`}
+                              >
+                                <Icone className="size-3.5" strokeWidth={1.8} />
+                              </span>
+                            </>
+                          ) : (
+                            <Icone className="size-5" strokeWidth={1.75} />
+                          )}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <Link
+                            to="/modelo/$id"
+                            params={{ id: m.id }}
+                            className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/40 focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                          >
+                            <p className="truncate text-[15px] font-bold text-foreground group-hover:text-brand-blue-deep dark:group-hover:text-brand-blue-bright">
+                              {m.nome}
+                            </p>
+                          </Link>
+                          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                            <span className="font-semibold text-foreground/70">{tipo}</span>
+                            <span aria-hidden="true">·</span>
                             <span className="inline-flex items-center gap-1">
-                              <Clock className="size-3" />
-                              Último preenchimento:{" "}
-                              {new Date(m.preenchido_em).toLocaleDateString("pt-BR", {
-                                day: "2-digit",
-                                month: "short",
-                              })}
+                              <CalendarDays className="size-3" /> {data}
                             </span>
-                          ) : null}
+                          </p>
                         </div>
-                      </Link>
-                      <Button
-                        asChild
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Abrir ${m.nome}`}
-                        className="hidden min-h-11 min-w-11 shrink-0 rounded-xl text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary sm:inline-flex"
-                      >
-                        <Link to="/modelo/$id" params={{ id: m.id }}>
-                          <ArrowRight className="size-4" />
-                        </Link>
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Opções de ${m.nome}`}
-                            className="min-h-11 min-w-11 shrink-0 rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                          >
-                            <MoreHorizontal className="size-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="rounded-xl">
-                          <DropdownMenuItem asChild>
-                            <Link to="/modelo/$id" params={{ id: m.id }}>
-                              <ArrowRight className="size-4" /> Continuar preenchendo
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            onClick={() => excluir(m.id)}
-                          >
-                            <Trash2 className="size-4" /> Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Opções de ${m.nome}`}
+                              className="min-h-11 min-w-11 shrink-0 rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                            >
+                              <MoreHorizontal className="size-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="rounded-xl">
+                            <DropdownMenuItem asChild>
+                              <Link to="/modelo/$id" params={{ id: m.id }}>
+                                <ArrowRight className="size-4" /> Continuar preenchendo
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onClick={() => excluir(m.id)}
+                            >
+                              <Trash2 className="size-4" /> Excluir
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+
+                      <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-brand-blue/15 bg-brand-blue-tint px-2 py-1 text-[11px] font-semibold text-brand-blue-deep dark:border-brand-blue/25 dark:bg-brand-blue/10 dark:text-brand-blue-bright">
+                          <CircleCheck className="size-3" /> Pronto
+                        </span>
+                        {campos > 0 ? (
+                          <span className="text-[11px] text-muted-foreground">{campos} campos</span>
+                        ) : null}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Preencher ${m.nome} por voz`}
+                          onClick={() => startVoiceFilling(m.id)}
+                          className="ml-auto min-h-11 min-w-11 rounded-xl text-muted-foreground transition-colors hover:bg-brand-blue-tint hover:text-brand-blue-deep dark:hover:bg-brand-blue/15 dark:hover:text-brand-blue-bright"
+                        >
+                          <Mic className="size-4" />
+                        </Button>
+                      </div>
+                      {ultimoPreenchimento ? (
+                        <p className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
+                          <Clock className="size-3 shrink-0" />
+                          Último preenchimento: {ultimoPreenchimento}
+                        </p>
+                      ) : null}
+                    </article>
                   );
                 })}
               </div>
@@ -559,4 +742,3 @@ function Modelos() {
     </main>
   );
 }
-

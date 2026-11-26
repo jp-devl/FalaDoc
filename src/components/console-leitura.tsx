@@ -89,7 +89,7 @@ export function ConsoleLeitura({
         <span className="size-2.5 rounded-full bg-terminal-warn/70" />
         <span className="size-2.5 rounded-full bg-terminal-accent/70" />
         <span className="ml-2 truncate font-mono text-[11px] text-terminal-muted">
-          vozforma · leitor — {arquivo}
+          faladoc · leitor — {arquivo}
         </span>
         <span className="ml-auto font-mono text-[11px] tabular-nums text-terminal-muted">
           {String(Math.floor(segundos / 60)).padStart(2, "0")}:

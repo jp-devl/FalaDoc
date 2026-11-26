@@ -21,6 +21,7 @@
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-marca: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -49,6 +50,17 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+
+  /* Tokens editoriais semânticos — utilizados pela landing e pelo toggle de tema. */
+  --color-surface-paper: var(--surface-paper);
+  --color-surface-ink: var(--surface-ink);
+  --color-on-paper: var(--on-paper);
+  --color-on-ink: var(--on-ink);
+  --color-on-accent: var(--on-accent);
+  --color-editorial-accent: var(--editorial-accent);
+  --color-editorial-accent-hover: var(--editorial-accent-hover);
+  --color-editorial-ink: var(--editorial-ink);
+  --color-on-editorial-ink: var(--on-editorial-ink);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -62,88 +74,173 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Paleta oficial FalaDoc — use sempre estes tokens em elementos da marca. */
+  --color-brand-navy-deep: var(--brand-navy-deep);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-navy-soft: var(--brand-navy-soft);
+  --color-brand-navy-card: var(--brand-navy-card);
+  --color-brand-navy-border: var(--brand-navy-border);
+  --color-brand-blue-bright: var(--brand-blue-bright);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-deep: var(--brand-blue-deep);
+  --color-brand-blue-tint: var(--brand-blue-tint);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-deep: var(--brand-orange-deep);
+  --color-brand-white: var(--brand-white);
+  --color-brand-gray-50: var(--brand-gray-50);
+  --color-brand-gray: var(--brand-gray);
+  --color-brand-gray-strong: var(--brand-gray-strong);
+  --color-surface-document: var(--surface-document);
+  --color-on-document: var(--on-document);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.995 0 0);
-  --foreground: oklch(0.21 0.005 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.005 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.005 260);
-  --primary: oklch(0.56 0.21 27);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.968 0.002 260);
-  --secondary-foreground: oklch(0.28 0.005 260);
-  --muted: oklch(0.972 0.002 260);
-  --muted-foreground: oklch(0.53 0.008 260);
-  --accent: oklch(0.955 0.004 260);
-  --accent-foreground: oklch(0.28 0.005 260);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.922 0.003 260);
-  --input: oklch(0.922 0.003 260);
-  --ring: oklch(0.56 0.21 27);
+  /*
+   * Paleta oficial FalaDoc, extraída do mascote:
+   * azul-marinho profundo, azul elétrico, laranja, branco e cinza-claro.
+   * Todos os valores usam oklch para manter os hovers/focus consistentes.
+   */
+  --brand-navy-deep: oklch(18.2% 0.0456 271.6);
+  --brand-navy: oklch(20.4% 0.0561 271.5);
+  --brand-navy-soft: oklch(27% 0.0671 267.5);
+  --brand-navy-card: oklch(28.9% 0.0751 268);
+  --brand-navy-border: oklch(35.1% 0.0694 266.6);
+  --brand-blue-bright: oklch(67.1% 0.1827 248.5);
+  --brand-blue: oklch(59.1% 0.2247 258.6);
+  --brand-blue-deep: oklch(53% 0.1899 257.2);
+  --brand-blue-tint: oklch(93.9% 0.0216 265.8);
+  --brand-orange: oklch(72.3% 0.1897 50.5);
+  --brand-orange-deep: oklch(57.8% 0.1632 45.8);
+  --brand-white: oklch(100% 0 89.9);
+  --brand-gray-50: oklch(97.3% 0.0057 264.5);
+  --brand-gray: oklch(94.5% 0.0116 264.5);
+  --brand-gray-strong: oklch(89.9% 0.0164 262.7);
+  --brand-muted: oklch(48.7% 0.042 262.6);
+  --brand-muted-on-dark: oklch(86.1% 0.029 261.5);
 
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  /* Superfícies: papel claro, tinta marinha e documento sempre legível. */
+  --surface-paper: var(--brand-gray-50);
+  --surface-ink: var(--brand-navy);
+  --surface-document: var(--brand-white);
+  --on-paper: var(--brand-navy);
+  --on-ink: var(--brand-white);
+  --on-document: var(--brand-navy);
+  --on-accent: var(--brand-white);
+
+  /* Azul elétrico conduz interações; laranja fica reservado para CTA/destaques. */
+  --editorial-accent: var(--brand-blue-deep);
+  --editorial-accent-hover: var(--brand-blue);
+  --editorial-accent-bright: var(--brand-blue-bright);
+  --editorial-ink-paper: var(--brand-blue-deep);
+  --editorial-ink-surface: var(--brand-blue-bright);
+  --on-editorial-ink-paper: var(--brand-white);
+  --on-editorial-ink-surface: var(--brand-navy);
+  --editorial-ink: var(--editorial-ink-paper);
+  --on-editorial-ink: var(--on-editorial-ink-paper);
+  --cta: var(--brand-orange);
+  --cta-foreground: var(--brand-navy);
+
+  --radius: 0.75rem;
+  --background: var(--brand-gray-50);
+  --foreground: var(--brand-navy);
+  --card: var(--brand-white);
+  --card-foreground: var(--brand-navy);
+  --popover: var(--brand-white);
+  --popover-foreground: var(--brand-navy);
+  --primary: var(--brand-blue-deep);
+  --primary-foreground: var(--brand-white);
+  --secondary: var(--brand-gray);
+  --secondary-foreground: var(--brand-navy);
+  --muted: var(--brand-gray);
+  --muted-foreground: var(--brand-muted);
+  --accent: var(--brand-blue-tint);
+  --accent-foreground: var(--brand-navy);
+  /* Estado funcional de erro: mantido fora da paleta para não perder significado. */
+  --destructive: oklch(54.3% 0.184 27.9);
+  --destructive-foreground: var(--brand-white);
+  --border: var(--brand-gray-strong);
+  --input: var(--brand-gray-strong);
+  --ring: var(--brand-blue-deep);
+
+  --chart-1: var(--brand-blue-deep);
+  --chart-2: var(--brand-navy);
+  --chart-3: var(--brand-orange-deep);
+  --chart-4: var(--brand-blue-bright);
+  --chart-5: var(--brand-gray-strong);
+  --sidebar: var(--brand-white);
+  --sidebar-foreground: var(--brand-navy);
+  --sidebar-primary: var(--brand-blue-deep);
+  --sidebar-primary-foreground: var(--brand-white);
+  --sidebar-accent: var(--brand-blue-tint);
+  --sidebar-accent-foreground: var(--brand-navy);
+  --sidebar-border: var(--brand-gray-strong);
+  --sidebar-ring: var(--brand-blue-deep);
 }
 
 .dark {
-  --background: #020617;
-  --foreground: #f1f5f9;
+  /* Modo escuro FalaDoc: marinho profundo, azul elétrico e branco. */
+  --surface-paper: var(--brand-navy);
+  --surface-ink: var(--brand-navy-deep);
+  --surface-document: var(--brand-white);
+  --on-paper: var(--brand-white);
+  --on-ink: var(--brand-white);
+  --on-document: var(--brand-navy);
+  --on-accent: var(--brand-navy);
 
-  --card: #0f172a;
-  --card-foreground: #f1f5f9;
+  --editorial-accent: var(--brand-blue-bright);
+  --editorial-accent-hover: var(--brand-blue);
+  --editorial-ink: var(--editorial-ink-surface);
+  --on-editorial-ink: var(--on-editorial-ink-surface);
 
-  --popover: #0f172a;
-  --popover-foreground: #f1f5f9;
+  --cta: var(--brand-orange);
+  --cta-foreground: var(--brand-navy);
 
-  --primary: #f04438;
-  --primary-foreground: #ffffff;
+  --background: var(--brand-navy);
+  --foreground: var(--brand-white);
 
-  --secondary: #1e293b;
-  --secondary-foreground: #f1f5f9;
+  --card: var(--brand-navy-soft);
+  --card-foreground: var(--brand-white);
 
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
+  --popover: var(--brand-navy-soft);
+  --popover-foreground: var(--brand-white);
 
-  --accent: #1e293b;
-  --accent-foreground: #f1f5f9;
+  --primary: var(--brand-blue-bright);
+  --primary-foreground: var(--brand-navy);
 
-  --destructive: #f87171;
-  --destructive-foreground: #0f172a;
+  --secondary: var(--brand-navy-card);
+  --secondary-foreground: var(--brand-white);
 
-  --border: #334155;
-  --input: #334155;
-  --ring: #f04438;
+  --muted: var(--brand-navy-card);
+  --muted-foreground: var(--brand-muted-on-dark);
 
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --accent: var(--brand-navy-card);
+  --accent-foreground: var(--brand-white);
 
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #f04438;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f1f5f9;
-  --sidebar-border: #334155;
-  --sidebar-ring: #f04438;
+  /* Estado funcional de erro: leve variação para fundo escuro. */
+  --destructive: oklch(71% 0.1823 25.9);
+  --destructive-foreground: var(--brand-navy);
+
+  --border: var(--brand-navy-border);
+  --input: var(--brand-navy-border);
+  --ring: var(--brand-blue-bright);
+
+  --chart-1: var(--brand-blue-bright);
+  --chart-2: var(--brand-white);
+  --chart-3: var(--brand-orange);
+  --chart-4: var(--brand-muted-on-dark);
+  --chart-5: var(--brand-gray-strong);
+
+  --sidebar: var(--brand-navy-soft);
+  --sidebar-foreground: var(--brand-white);
+  --sidebar-primary: var(--brand-blue-bright);
+  --sidebar-primary-foreground: var(--brand-navy);
+  --sidebar-accent: var(--brand-navy-card);
+  --sidebar-accent-foreground: var(--brand-white);
+  --sidebar-border: var(--brand-navy-border);
+  --sidebar-ring: var(--brand-blue-bright);
 }
 
 @layer base {
@@ -164,25 +261,243 @@
   }
 }
 
+/* ===== Sistema editorial da landing ===== */
+.section-paper {
+  background-color: var(--surface-paper);
+  color: var(--on-paper);
+}
+
+.section-ink {
+  /* Azul elétrico para manter contraste sobre o marinho. */
+  --editorial-accent: var(--editorial-accent-bright);
+  --editorial-ink: var(--editorial-ink-surface);
+  --on-editorial-ink: var(--on-editorial-ink-surface);
+
+  background-color: var(--surface-ink);
+  color: var(--on-ink);
+}
+
+.editorial-stage {
+  --editorial-accent: var(--editorial-accent-bright);
+  --editorial-ink: var(--editorial-ink-surface);
+  --on-editorial-ink: var(--on-editorial-ink-surface);
+}
+
+/* Documentos mantêm fundo branco e azul profundo em qualquer tema. */
+.section-ink .bg-surface-document,
+.editorial-stage .bg-surface-document {
+  --editorial-ink: var(--editorial-ink-paper);
+  --on-editorial-ink: var(--on-editorial-ink-paper);
+}
+
+/* Superfícies que acompanham a transição de tema sem deslocar layout. */
+.theme-surface,
+.section-paper,
+.section-ink,
+.editorial-stage {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+}
+
+.editorial-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.display-line {
+  display: block;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.display-line > span {
+  display: block;
+  animation: editorial-line-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes editorial-line-in {
+  from {
+    transform: translate3d(0, 20px, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/*
+ * Reveal progressivo: o conteúdo já nasce visível. O IntersectionObserver
+ * apenas adiciona uma animação sutil de entrada quando o elemento aparece,
+ * sem depender de JS para ser exibido nem esconder seções em capturas de página inteira.
+ */
+[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-reveal].is-revealing {
+  animation: editorial-reveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes editorial-reveal {
+  from {
+    transform: translate3d(0, 16px, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* --- Narrativa de scroll: o arquivo permanece; só o conteúdo muda. --- */
+.story-rail::after {
+  content: attr(data-story-label);
+  display: block;
+  margin-top: 14px;
+  writing-mode: vertical-rl;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--editorial-ink);
+  opacity: 0.72;
+}
+
+.story-rail__linha {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 132px;
+  background: color-mix(in oklab, var(--editorial-accent) 24%, transparent);
+}
+
+.story-rail__progresso {
+  position: absolute;
+  inset: 0 auto auto -1px;
+  display: block;
+  width: 3px;
+  height: calc(var(--story-global, 0) * 100%);
+  border-radius: 999px;
+  background: var(--editorial-accent);
+}
+
+[data-story-beam]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 1px;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(var(--story-progress, 0));
+  opacity: calc(var(--story-progress, 0) * 0.6);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--editorial-accent) 75%, transparent),
+    transparent
+  );
+}
+
+[data-story-stage] {
+  transform: translate3d(0, calc(4px - var(--story-progress, 0) * 12px), 0);
+}
+
+[data-story-step] {
+  opacity: 0.58;
+  transition:
+    opacity 0.35s ease,
+    color 0.35s ease;
+}
+
+[data-story-step].is-story-step-active {
+  opacity: 1;
+  color: var(--editorial-ink);
+}
+
+[data-story-step] .font-editorial {
+  transition: color 0.35s ease;
+}
+
+[data-story-step].is-story-step-active .font-editorial {
+  color: var(--editorial-accent);
+}
+
+[data-story-index] {
+  transition:
+    border-color 0.4s ease,
+    background-color 0.4s ease;
+}
+
+[data-story-index].is-story-current {
+  border-color: color-mix(in oklab, var(--editorial-accent) 45%, transparent);
+  background-color: color-mix(in oklab, var(--editorial-accent) 5%, transparent);
+}
+
+[data-story-index].is-story-current .font-editorial {
+  color: var(--editorial-ink);
+}
+
+.is-story-active [data-story-campo] {
+  animation: story-campo-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--campo-indice, 0) * 90ms);
+}
+
+@keyframes story-campo-in {
+  from {
+    opacity: 0.25;
+    transform: translate3d(8px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.editorial-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 70% 30%,
+    color-mix(in oklab, var(--editorial-accent) 16%, transparent),
+    transparent 58%
+  );
+  opacity: 0.9;
+}
+
 /* --- Terminal de leitura de documentos --- */
 :root {
-  --terminal: oklch(0.19 0.005 260);
-  --terminal-foreground: oklch(0.95 0.002 260);
-  --terminal-muted: oklch(0.72 0.005 260);
-  --terminal-accent: oklch(0.7 0.19 27);
-  --terminal-warn: oklch(0.83 0.15 90);
-  --terminal-border: oklch(0.32 0.005 260);
-  --terminal-glow: oklch(0.6 0.19 27 / 40%);
+  --terminal: var(--brand-navy);
+  --terminal-foreground: var(--brand-white);
+  --terminal-muted: var(--brand-muted-on-dark);
+  --terminal-accent: var(--brand-blue-bright);
+  --terminal-warn: var(--brand-orange);
+  --terminal-border: var(--brand-navy-border);
+  --terminal-glow: oklch(67.1% 0.1827 248.5 / 30%);
 }
 
 .dark {
-  --terminal: oklch(0.15 0.005 260);
-  --terminal-foreground: oklch(0.95 0.002 260);
-  --terminal-muted: oklch(0.7 0.005 260);
-  --terminal-accent: oklch(0.72 0.19 27);
-  --terminal-warn: oklch(0.83 0.15 90);
-  --terminal-border: oklch(0.3 0.005 260);
-  --terminal-glow: oklch(0.6 0.19 27 / 35%);
+  --terminal: var(--brand-navy-deep);
+  --terminal-foreground: var(--brand-white);
+  --terminal-muted: var(--brand-muted-on-dark);
+  --terminal-accent: var(--brand-blue-bright);
+  --terminal-warn: var(--brand-orange);
+  --terminal-border: var(--brand-navy-border);
+  --terminal-glow: oklch(67.1% 0.1827 248.5 / 25%);
 }
 
 @theme inline {
@@ -288,6 +603,192 @@ button {
 
 .animate-fade-in {
   animation: fade-in 0.35s ease-out both;
+}
+
+/* Entrada escalonada e elevação discreta dos cards de documentos. */
+@keyframes cartao-modelo-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cartao-modelo {
+  animation: cartao-modelo-entrada 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.cartao-modelo:hover,
+.cartao-modelo:focus-within {
+  transform: translateY(-3px);
+  border-color: color-mix(in oklab, var(--brand-blue) 45%, var(--border));
+  box-shadow: 0 18px 36px -24px color-mix(in oklab, var(--brand-blue) 65%, transparent);
+}
+
+/* Camada "awwwards" discreta da página de modelos, nos tokens oficiais. */
+.faladoc-awwards-shell {
+  --mouse-x: 50%;
+  --mouse-y: 22%;
+  position: relative;
+  isolation: isolate;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .faladoc-awwards-shell::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        620px circle at var(--mouse-x) var(--mouse-y),
+        color-mix(in oklab, var(--brand-blue) 9%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        460px circle at 85% 18%,
+        color-mix(in oklab, var(--brand-orange) 6%, transparent),
+        transparent 60%
+      );
+  }
+}
+
+.faladoc-hero-heading {
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.faladoc-dropzone-glass {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  animation-fill-mode: backwards;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: color-mix(in oklab, var(--brand-muted) 24%, transparent);
+  box-shadow:
+    0 20px 50px -18px color-mix(in oklab, var(--brand-blue-deep) 14%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--brand-white) 65%, transparent);
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faladoc-dropzone-glass:hover,
+.faladoc-dropzone-glass.is-dragging {
+  transform: translateY(-3px);
+  border-color: color-mix(in oklab, var(--brand-blue) 55%, transparent);
+  box-shadow:
+    0 28px 65px -16px color-mix(in oklab, var(--brand-blue) 22%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--brand-white) 80%, transparent);
+}
+
+.faladoc-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+
+.faladoc-btn-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--brand-white) 32%, transparent),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faladoc-btn-shimmer:hover {
+  transform: translateY(-2px);
+}
+
+.faladoc-btn-shimmer:hover::after {
+  left: 140%;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .docs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .docs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.doc-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.doc-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.doc-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms ease;
+  background: radial-gradient(
+    280px circle at var(--card-x, 50%) var(--card-y, 50%),
+    color-mix(in oklab, var(--brand-blue) 11%, transparent),
+    transparent 70%
+  );
+}
+
+.doc-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 38px -16px color-mix(in oklab, var(--brand-blue-deep) 16%, transparent);
+}
+
+.doc-card:hover::before {
+  opacity: 1;
+}
+
+@media (max-width: 639px) {
+  .faladoc-dropzone-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @keyframes scale-in {
@@ -421,6 +922,21 @@ button {
   animation-delay: 1.2s;
 }
 
+@keyframes voza-onda-barra {
+  from {
+    transform: scaleY(0.5);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.voza-onda-barra {
+  transform-origin: center;
+  animation: voza-onda-barra 900ms ease-in-out infinite alternate;
+}
+
 /* ===== Barra de progresso ===== */
 @keyframes voza-progresso-brilho {
   from {
@@ -499,65 +1015,631 @@ button {
   animation: voza-check-traco 0.5s 0.12s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
-/* ===== Marca DocFly — símbolo em movimento, discreto ===== */
-.docfly-marca {
-  position: relative;
-  transition: opacity 300ms ease;
+/* ===== Autenticação — apresentação visual e traços decorativos ===== */
+.auth-indicador {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in oklab, var(--brand-blue) 22%, transparent);
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  color: var(--brand-blue-deep);
+  background: color-mix(in oklab, var(--brand-white) 66%, transparent);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--brand-navy) 6%, transparent);
 }
 
-.docfly-marca:hover {
-  opacity: 0.94;
+.dark .auth-indicador {
+  color: var(--brand-blue-bright);
+  background: color-mix(in oklab, var(--brand-navy-card) 70%, transparent);
 }
 
-.docfly-simbolo {
-  color: var(--foreground);
-  overflow: visible;
+/* Fundo vetorial leve: só traços finos, sem objetos 3D nem iluminação volumétrica. */
+.auth-tracos {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.docfly-doc {
-  transform-origin: 60% 55%;
-  animation: docfly-voo 6s ease-in-out infinite;
+.auth-tracos svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.docfly-linhas {
-  animation: docfly-rastro 6s ease-in-out infinite;
+.auth-traco {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
-.docfly-marca:hover .docfly-doc {
-  animation-duration: 2.4s;
+.auth-traco--principal {
+  stroke: url(#auth-traco-principal);
+  stroke-width: 1.35;
+  opacity: 0.42;
 }
 
-.docfly-marca:hover .docfly-linhas {
-  animation-duration: 2.4s;
+.auth-traco--ligacao {
+  stroke: color-mix(in oklab, var(--brand-blue-deep) 34%, transparent);
+  stroke-width: 1;
+  opacity: 0.34;
 }
 
-@keyframes docfly-voo {
-  0%,
-  100% {
+.auth-traco--azul {
+  stroke: color-mix(in oklab, var(--brand-blue) 52%, transparent);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+
+.auth-traco--suave {
+  stroke: url(#auth-traco-suave);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+
+.auth-traco--laranja {
+  stroke: color-mix(in oklab, var(--brand-orange) 58%, transparent);
+  stroke-width: 1.5;
+  opacity: 0.42;
+}
+
+.dark .auth-traco--principal,
+.dark .auth-traco--suave {
+  opacity: 0.55;
+}
+
+.dark .auth-traco--ligacao,
+.dark .auth-traco--azul,
+.dark .auth-traco--laranja {
+  opacity: 0.5;
+}
+
+.auth-tracos__grupo {
+  transform-origin: 50% 50%;
+  animation: auth-traco-deriva 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.auth-tracos__grupo--dois {
+  animation-duration: 32s;
+  animation-direction: alternate-reverse;
+}
+
+.auth-tracos__grupo--tres {
+  animation-duration: 38s;
+}
+
+@keyframes auth-traco-deriva {
+  from {
     transform: translate3d(0, 0, 0);
   }
 
-  50% {
-    transform: translate3d(1.2px, -1.4px, 0);
+  to {
+    transform: translate3d(10px, -7px, 0);
   }
 }
 
-@keyframes docfly-rastro {
+@media (max-width: 767px) {
+  .auth-tracos {
+    opacity: 0.72;
+  }
+}
+
+.auth-mascote {
+  filter: drop-shadow(0 14px 20px color-mix(in oklab, var(--brand-navy) 24%, transparent));
+  animation: auth-mascote-flutuar 7s ease-in-out infinite;
+}
+
+@keyframes auth-mascote-flutuar {
   0%,
   100% {
-    transform: translateX(0);
-    opacity: 1;
+    transform: translateY(0) rotate(-1deg);
   }
 
   50% {
-    transform: translateX(-2px);
-    opacity: 0.65;
+    transform: translateY(-6px) rotate(1deg);
+  }
+}
+
+/* Em telas baixas, o texto se compacta para manter o formulário confortável. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .auth-pagina > section:last-of-type {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .auth-pagina > section:last-of-type .rounded-3xl {
+    padding: 1.5rem;
+  }
+
+  .auth-painel-apresentacao {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .auth-painel-apresentacao > div:nth-child(3) {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .auth-painel-apresentacao .auth-mascote {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .auth-painel-apresentacao h2 {
+    font-size: 1.625rem;
+  }
+
+  .auth-painel-apresentacao p {
+    line-height: 1.45;
+  }
+
+  .auth-painel-apresentacao .mt-3 {
+    margin-top: 0.5rem;
+  }
+
+  .auth-painel-apresentacao .size-10 {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .auth-painel-apresentacao div.rounded-2xl.p-4 {
+    padding: 0.75rem;
+  }
+
+  .auth-painel-apresentacao .mb-4,
+  .auth-painel-apresentacao .mb-5 {
+    margin-bottom: 0.75rem;
+  }
+
+  .auth-painel-apresentacao .mt-6 {
+    margin-top: 1rem;
+  }
+}
+
+/* Fallback estático: mesma linguagem visual, sem WebGL e sem eventos. */
+.cena-fallback {
+  perspective: 900px;
+}
+
+.cena-fallback-aro {
+  position: absolute;
+  left: 16%;
+  top: 18%;
+  width: 68%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklab, var(--brand-blue) 42%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 34px color-mix(in oklab, var(--brand-blue) 16%, transparent);
+  transform: rotateX(68deg) rotate(-16deg);
+}
+
+.cena-fallback-papel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 7%;
+  width: 34%;
+  aspect-ratio: 3 / 4;
+  padding: 7%;
+  border: 1px solid var(--brand-gray-strong);
+  border-radius: 0.9rem;
+  background: var(--surface-document);
+  box-shadow: 0 18px 34px -18px color-mix(in oklab, var(--brand-navy) 45%, transparent);
+}
+
+.cena-fallback-papel--principal {
+  left: 32%;
+  top: 9%;
+  z-index: 2;
+  width: 38%;
+  transform: rotate(-3deg);
+}
+
+.cena-fallback-papel--secundario {
+  left: 10%;
+  top: 29%;
+  transform: rotate(9deg);
+}
+
+.cena-fallback-papel--terciario {
+  right: 9%;
+  top: 23%;
+  transform: rotate(-8deg);
+}
+
+.cena-fallback-marca {
+  width: 34%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--brand-blue-deep);
+}
+
+.cena-fallback-titulo {
+  width: 78%;
+  height: 11px;
+  border-radius: 4px;
+  background: var(--brand-navy-soft);
+}
+
+.cena-fallback-linha {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--brand-gray-strong);
+}
+
+.cena-fallback-linha:nth-of-type(odd) {
+  width: 82%;
+}
+
+.cena-fallback-chamada {
+  min-height: 14%;
+  margin-top: auto;
+  border-radius: 0.45rem;
+  border-left: 3px solid var(--brand-blue);
+  background: var(--brand-blue-tint);
+}
+
+.cena-fallback-chamada--laranja {
+  border-left-color: var(--brand-orange);
+  background: color-mix(in oklab, var(--brand-orange) 10%, var(--brand-white));
+}
+
+.cena-fallback-ponto {
+  position: absolute;
+  left: 12%;
+  top: 16%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-blue);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--brand-blue) 48%, transparent);
+}
+
+.cena-fallback-ponto--secundario {
+  left: auto;
+  top: auto;
+  right: 16%;
+  bottom: 18%;
+  width: 6px;
+  height: 6px;
+  background: var(--brand-blue-deep);
+}
+
+.cena-fallback-ponto--laranja {
+  left: auto;
+  top: 12%;
+  right: 24%;
+  background: var(--brand-orange);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--brand-orange) 40%, transparent);
+}
+
+.cena-fallback--compacto .cena-fallback-papel {
+  border-radius: 0.55rem;
+  box-shadow: none;
+}
+
+.cena-fallback--compacto .cena-fallback-aro {
+  width: 60%;
+}
+
+/* ===== Navegação premium do cabeçalho ===== */
+.nav-link {
+  position: relative;
+  isolation: isolate;
+  text-decoration: none;
+  transition:
+    color 300ms ease,
+    text-shadow 300ms ease;
+}
+
+.nav-link::before,
+.nav-link::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+}
+
+.nav-link::before {
+  inset: -0.45em -0.65em;
+  z-index: -1;
+  background: color-mix(in oklab, var(--editorial-accent) 10%, transparent);
+  opacity: 0;
+  transform: scaleX(0.45);
+  transform-origin: left center;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+}
+
+.nav-link::after {
+  left: 0;
+  right: 0;
+  bottom: -0.42em;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--editorial-accent) 0 72%,
+    var(--brand-orange) 72% 100%
+  );
+  box-shadow: 0 0 10px color-mix(in oklab, var(--editorial-accent) 32%, transparent);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition:
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+}
+
+@media (hover: hover) {
+  .nav-link:hover {
+    color: color-mix(in oklab, var(--editorial-accent) 72%, var(--muted-foreground));
+    text-shadow: 0 0 12px color-mix(in oklab, var(--editorial-accent) 22%, transparent);
+  }
+
+  .nav-link:hover::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .nav-link:hover::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.nav-link:focus-visible::before,
+.nav-link.is-nav-active::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.nav-link:focus-visible::after,
+.nav-link.is-nav-active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.nav-link.is-nav-active {
+  color: var(--editorial-accent);
+  text-shadow: 0 0 16px color-mix(in oklab, var(--editorial-accent) 26%, transparent);
+}
+
+.nav-link.is-nav-active::before {
+  background: color-mix(in oklab, var(--editorial-accent) 16%, transparent);
+}
+
+.nav-link.is-nav-active::after {
+  height: 3px;
+  box-shadow:
+    0 0 14px color-mix(in oklab, var(--editorial-accent) 52%, transparent),
+    0 0 6px color-mix(in oklab, var(--brand-orange) 32%, transparent);
+}
+
+.nav-link:active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.nav-entrar {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+@media (hover: hover) {
+  .nav-entrar:hover {
+    color: var(--editorial-accent);
+    background-color: color-mix(in oklab, var(--editorial-accent) 10%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--editorial-accent) 22%, transparent);
+  }
+}
+
+.nav-entrar:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--surface-paper),
+    0 0 0 4px color-mix(in oklab, var(--editorial-accent) 78%, transparent);
+}
+
+.nav-entrar:active {
+  transform: translateY(0) scale(0.97);
+  background-color: color-mix(in oklab, var(--editorial-accent) 16%, transparent);
+  box-shadow: inset 0 2px 6px color-mix(in oklab, var(--editorial-accent) 18%, transparent);
+}
+
+.nav-cta {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease,
+    background-color 280ms ease;
+}
+
+.nav-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 32% 0%,
+    color-mix(in oklab, var(--brand-white) 48%, transparent),
+    transparent 58%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.nav-cta svg {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 24px color-mix(in oklab, var(--brand-orange) 36%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--brand-white) 32%, transparent);
+  }
+
+  .nav-cta:hover::before {
+    opacity: 0.55;
+  }
+
+  .nav-cta:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+.nav-cta:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--surface-paper),
+    0 0 0 4px var(--editorial-accent),
+    0 0 0 8px color-mix(in oklab, var(--brand-orange) 26%, transparent);
+}
+
+.nav-cta:active {
+  transform: translateY(0) scale(0.96);
+  box-shadow:
+    0 3px 10px color-mix(in oklab, var(--brand-orange-deep) 32%, transparent),
+    inset 0 2px 6px color-mix(in oklab, var(--brand-navy) 16%, transparent);
+}
+
+.nav-cta:active svg {
+  transform: translate(3px, -1px);
+}
+
+/* ===== Marca FalaDoc — mascote oficial e wordmark ===== */
+.faladoc-marca {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+  transition: opacity 240ms ease;
+}
+
+.faladoc-marca-link {
+  border-radius: 0.75rem;
+}
+
+.faladoc-marca-link:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--surface-paper),
+    0 0 0 4px color-mix(in oklab, var(--editorial-accent) 78%, transparent);
+}
+
+.faladoc-simbolo {
+  overflow: visible;
+  transform-origin: 50% 60%;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 320ms ease;
+}
+
+.faladoc-doc {
+  background-image: linear-gradient(135deg, var(--brand-orange), var(--brand-blue-bright));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.faladoc-marca:hover .faladoc-simbolo,
+.faladoc-marca-link:focus-visible .faladoc-simbolo {
+  transform: translateY(-1px) rotate(-2deg) scale(1.04);
+  filter: drop-shadow(
+    0 6px 12px color-mix(in oklab, var(--brand-blue-bright) 32%, transparent)
+  );
+}
+
+.faladoc-mascote-hero {
+  filter: drop-shadow(0 18px 28px oklch(18.2% 0.0456 271.6 / 0.35));
+  animation: faladoc-mascote-flutuar 7s ease-in-out infinite;
+}
+
+@keyframes faladoc-mascote-flutuar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(1.5deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .display-line > span {
+    animation: none;
+    transform: none;
+  }
+
+  [data-reveal],
+  [data-reveal].is-revealing {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
   .animate-fade-in {
     animation: none;
+  }
+
+  .cartao-modelo {
+    animation: none;
+    transition: border-color 200ms ease;
+  }
+
+  .cartao-modelo:hover,
+  .cartao-modelo:focus-within,
+  .doc-card:hover {
+    transform: none;
+  }
+
+  .faladoc-awwards-shell::before,
+  .faladoc-dropzone-glass,
+  .faladoc-dropzone-glass:hover,
+  .faladoc-dropzone-glass.is-dragging,
+  .faladoc-btn-shimmer,
+  .faladoc-btn-shimmer::after,
+  .doc-card,
+  .doc-card::before {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .faladoc-btn-shimmer:hover {
+    transform: none;
+  }
+
+  .faladoc-dropzone-glass:hover,
+  .faladoc-dropzone-glass.is-dragging {
+    transform: none;
+  }
+
+  .doc-card::before {
+    display: none;
+  }
+
+  .faladoc-awwards-shell::before {
+    display: none;
   }
 
   .animate-scale-in {
@@ -570,6 +1652,7 @@ button {
 
   .voza-mic-ouvindo,
   .voza-mic-onda,
+  .voza-onda-barra,
   .voza-progresso-fill::after,
   .voza-check-traco {
     animation: none;
@@ -589,8 +1672,76 @@ button {
     animation: none;
   }
 
-  .docfly-ponto {
+  .faladoc-ponto {
     animation: none;
+  }
+
+  .faladoc-simbolo {
+    transition: none;
+  }
+
+  .faladoc-marca:hover .faladoc-simbolo,
+  .faladoc-marca-link:focus-visible .faladoc-simbolo {
+    transform: none;
+    filter: none;
+  }
+
+  .faladoc-mascote-hero {
+    animation: none;
+    transform: none;
+  }
+
+  .auth-mascote {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .auth-tracos__grupo {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .nav-link,
+  .nav-link::before,
+  .nav-link::after,
+  .nav-entrar,
+  .nav-cta,
+  .nav-cta::before,
+  .nav-cta svg {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .nav-entrar:hover,
+  .nav-entrar:active,
+  .nav-cta:hover,
+  .nav-cta:active,
+  .nav-cta:hover svg,
+  .nav-cta:active svg {
+    transform: none !important;
+  }
+
+  [data-story-beam]::after,
+  [data-story-stage],
+  [data-story-step],
+  [data-story-index],
+  [data-story-campo] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  [data-story-beam]::after {
+    opacity: 0.35 !important;
+  }
+
+  .story-rail__progresso {
+    height: 100% !important;
+    opacity: 0.5 !important;
+  }
+
+  [data-story-step] {
+    opacity: 1 !important;
   }
 
   body,
@@ -599,7 +1750,9 @@ button {
   article,
   section,
   input,
-  button {
+  button,
+  .theme-surface,
+  .editorial-stage {
     transition: none;
   }
 }

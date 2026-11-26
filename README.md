@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/docfly-capa.png" alt="DocFly — seus documentos, mais simples" width="100%" />
+<img src="assets/faladoc-mascote-oficial.png" alt="FalaDoc — seus documentos, mais simples" width="100%" />
 
 <br />
 
-# DocFly
+# FalaDoc
 
 **Seus documentos, mais simples.**
 
@@ -16,7 +16,7 @@ Uma aplicação web voltada a facilitar o trabalho com documentos digitais, com 
 
 ## Sobre o projeto
 
-O **DocFly** é um projeto web desenvolvido com React e TypeScript, com ferramentas para trabalhar com documentos digitais. A proposta é reunir uma interface intuitiva e recursos úteis para tornar tarefas com arquivos mais simples.
+O **FalaDoc** é um projeto web desenvolvido com React e TypeScript, com ferramentas para trabalhar com documentos digitais. A proposta é reunir uma interface intuitiva e recursos úteis para tornar tarefas com arquivos mais simples.
 
 ## Tecnologias
 
@@ -43,6 +43,8 @@ npm install
 npm run dev
 ```
 
+> O endereço do repositório e o diretório local permanecem com o nome antigo por compatibilidade; a marca aplicada é **FalaDoc**.
+
 O terminal informará o endereço local para abrir a aplicação no navegador.
 
 ### Build de produção
@@ -59,7 +61,7 @@ Se o projeto utilizar Supabase no ambiente local, configure as variáveis necess
 
 ## Estrutura visual
 
-A capa usada neste README fica em `assets/docfly-capa.png`. O arquivo `assets/docfly-logo-site.png` contém a imagem de referência da marca enviada para alinhar a identidade visual.
+A imagem oficial do mascote FalaDoc fica em `assets/faladoc-mascote-oficial.png`. A versão recortada usada na interface, no cabeçalho e nos favicons fica em `public/mascote-faladoc.png`.
 
 ---
 

@@ -14,7 +14,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -79,16 +78,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "DocFly - documentos preenchidos por voz" },
+      { title: "FalaDoc — documentos preenchidos por voz" },
       {
         name: "description",
-        content: "Envie o documento, fale os dados e baixe o arquivo preenchido.",
+        content: "Preencha documentos com sua voz, sem perder o formato original.",
       },
-      { name: "author", content: "DocFly" },
-      { property: "og:title", content: "DocFly - documentos preenchidos por voz" },
+      { name: "author", content: "FalaDoc" },
+      { property: "og:title", content: "FalaDoc — documentos preenchidos por voz" },
       {
         property: "og:description",
-        content: "Envie o documento, fale os dados e baixe o arquivo preenchido.",
+        content: "Preencha documentos com sua voz, sem perder o formato original.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -99,15 +98,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap",
       },
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg?v=3", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
-      { rel: "icon", href: "/favicon.png?v=3", type: "image/png" },
+      { rel: "icon", href: "/favicon.svg?v=6", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico?v=6", sizes: "any" },
+      { rel: "icon", href: "/favicon.png?v=6", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/favicon.png?v=6" },
     ],
   }),
   shellComponent: RootShell,
@@ -141,4 +141,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-

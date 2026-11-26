@@ -249,7 +249,7 @@ async function preencherPdf(
   const pdfjs = await import("pdfjs-dist");
   const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { PDFDocument, rgb } = await import("pdf-lib");
 
   const pendentes = camposComValor(estrutura, valores);
   const usados = new Set<string>();
@@ -257,7 +257,19 @@ async function preencherPdf(
 
   const doc = await pdfjs.getDocument({ data: bytes.slice(0) }).promise;
   const saida = await PDFDocument.load(bytes.slice(0));
-  const fonte = await saida.embedFont(StandardFonts.Helvetica);
+  const fontkit = await import("@pdf-lib/fontkit");
+  saida.registerFontkit(fontkit.default);
+
+  const respostaFonte = await fetch(
+    `${import.meta.env.BASE_URL}fonts/NotoSans-Regular.ttf`,
+  );
+
+  if (!respostaFonte.ok) {
+    throw new Error("Não foi possível carregar a fonte Noto Sans.");
+  }
+
+  const fonteBytes = await respostaFonte.arrayBuffer();
+  const fonte = await saida.embedFont(fonteBytes, { subset: true });
   const paginas = saida.getPages();
 
   type ItemTexto = { str: string; width: number; height: number; transform: number[] };
@@ -433,7 +445,7 @@ async function preencherImagem(
   estrutura: Estrutura,
   valores: Valores,
 ): Promise<{ blob: Blob; usados: Set<string> }> {
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { PDFDocument, rgb } = await import("pdf-lib");
 
   let bmp: ImageBitmap;
   try {
@@ -461,7 +473,19 @@ async function preencherImagem(
   const pagina = doc.addPage([W, H]);
   const img = await doc.embedPng(await png.arrayBuffer());
   pagina.drawImage(img, { x: 0, y: 0, width: W, height: H });
-  const fonte = await doc.embedFont(StandardFonts.Helvetica);
+  const fontkit = await import("@pdf-lib/fontkit");
+  doc.registerFontkit(fontkit.default);
+
+  const respostaFonte = await fetch(
+    `${import.meta.env.BASE_URL}fonts/NotoSans-Regular.ttf`,
+  );
+
+  if (!respostaFonte.ok) {
+    throw new Error("Não foi possível carregar a fonte Noto Sans.");
+  }
+
+  const fonteBytes = await respostaFonte.arrayBuffer();
+  const fonte = await doc.embedFont(fonteBytes, { subset: true });
 
   const usados = new Set<string>();
   const contexto = ctx;

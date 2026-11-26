@@ -1,9 +1,8 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Marca DocFly — símbolo de documento em movimento + wordmark.
- * "Doc" em grafite, "Fly" na cor de destaque. Animação discreta:
- * as linhas de velocidade deslizam devagar e o documento flutua de leve.
+ * Marca FalaDoc — mascote oficial ao lado do wordmark.
+ * O símbolo usa o PNG recortado do mascote e acompanha o tema por CSS.
  */
 export function Marca({
   className,
@@ -15,66 +14,62 @@ export function Marca({
   tagline?: boolean;
 }) {
   const tamanhos = {
-    sm: { texto: "text-lg sm:text-xl", icone: "size-6 sm:size-7", gap: "gap-2" },
-    md: { texto: "text-2xl sm:text-3xl", icone: "size-8 sm:size-9", gap: "gap-2.5" },
-    lg: { texto: "text-4xl sm:text-5xl", icone: "size-12 sm:size-14", gap: "gap-3" },
+    sm: {
+      texto: "text-xl min-[920px]:text-[2.125rem]",
+      icone: "size-8 min-[920px]:size-12",
+      gap: "gap-2 min-[920px]:gap-9",
+    },
+    md: {
+      texto: "text-[1.75rem] sm:text-[2.25rem]",
+      icone: "size-10 sm:size-[3.25rem]",
+      gap: "gap-2.5 sm:gap-4",
+    },
+    lg: {
+      texto: "text-4xl sm:text-5xl",
+      icone: "size-14 sm:size-16",
+      gap: "gap-3.5",
+    },
   } as const;
   const t = tamanhos[tamanho];
 
   return (
     <span
       role="img"
-      aria-label="DocFly"
-      className={cn("docfly-marca inline-flex flex-col", className)}
+      aria-label="FalaDoc"
+      className={cn("faladoc-marca inline-flex shrink-0 flex-col whitespace-nowrap", className)}
     >
       <span className={cn("inline-flex items-center", t.gap)}>
-        <SimboloDocFly className={cn("docfly-simbolo shrink-0", t.icone)} />
+        <SimboloFalaDoc className={cn("faladoc-simbolo shrink-0", t.icone)} />
         <span
           className={cn(
-            "font-heading font-extrabold leading-none tracking-tight text-foreground",
+            "font-heading font-extrabold leading-none tracking-[-0.055em] text-foreground",
             t.texto,
           )}
         >
-          <span aria-hidden>Doc</span>
-          <span aria-hidden className="text-primary">
-            Fly
+          <span aria-hidden>Fala</span>
+          <span aria-hidden className="faladoc-doc">
+            Doc
           </span>
         </span>
       </span>
       {tagline && (
-        <span className="mt-1.5 pl-1 text-[0.62em] font-medium leading-none text-muted-foreground">
-          Documentos. Sua voz. Pronto.
+        <span className="mt-1.5 pl-0.5 text-[0.62em] font-medium leading-none text-muted-foreground">
+          Sua voz preenche. O original permanece.
         </span>
       )}
     </span>
   );
 }
 
-/** Documento inclinado com rastro de velocidade — o arquivo "voando" pelo processo. */
-export function SimboloDocFly({ className }: { className?: string }) {
+/** Símbolo principal: mascote oficial FalaDoc recortado do arquivo de referência. */
+export function SimboloFalaDoc({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 40" fill="none" aria-hidden className={className}>
-      <g className="docfly-linhas" stroke="var(--primary)" strokeWidth="3.4" strokeLinecap="round">
-        <line x1="2" y1="13" x2="12" y2="13" opacity="0.95" />
-        <line x1="4" y1="21" x2="10" y2="21" opacity="0.6" />
-        <line x1="2" y1="29" x2="12" y2="29" opacity="0.85" />
-      </g>
-      <g className="docfly-doc">
-        <path
-          d="M22.5 6.5h13.2c1.6 0 2.9 1.3 2.9 2.9v16.4c0 1.6-1.3 2.9-2.9 2.9H22.5c-1.6 0-2.9-1.3-2.9-2.9V9.4c0-1.6 1.3-2.9 2.9-2.9Z"
-          transform="rotate(-9 29 18)"
-          fill="currentColor"
-        />
-        <path
-          d="M33 6.5h2.7c1.6 0 2.9 1.3 2.9 2.9v2.7L33 6.5Z"
-          transform="rotate(-9 29 18)"
-          fill="var(--primary)"
-        />
-      </g>
-      <path
-        d="M14 34c8.5-1.4 17.5-5 27-11.6-3.4 8.6-10.6 13.7-21.4 15.1L14 34Z"
-        fill="var(--primary)"
-      />
-    </svg>
+    <img
+      src="/mascote-faladoc.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className={cn("object-contain", className)}
+    />
   );
 }

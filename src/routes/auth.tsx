@@ -12,24 +12,25 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Marca } from "@/components/marca";
+import { Marca, SimboloFalaDoc } from "@/components/marca";
 import { TemaToggle } from "@/components/tema-toggle";
+import { TracosAuth } from "@/components/tracos-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { mensagemErro } from "@/lib/erros";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Entrar no DocFly" },
+      { title: "Entrar no FalaDoc" },
       {
         name: "description",
-        content: "Acesse sua conta DocFly para enviar documentos e preencher formulÃ¡rios falando.",
+        content:
+          "Acesse sua conta FalaDoc para enviar documentos e preencher formulÃ¡rios falando.",
       },
-      { property: "og:title", content: "Entrar no DocFly" },
+      { property: "og:title", content: "Entrar no FalaDoc" },
       {
         property: "og:description",
         content: "Entre com e-mail e senha ou com sua conta Google.",
@@ -84,7 +85,7 @@ function AuthPage() {
         if (error) throw error;
 
         if (data.session) {
-          toast.success("Conta criada! Bem-vindo ao DocFly.");
+          toast.success("Conta criada! Bem-vindo ao FalaDoc.");
         } else {
           setAguardandoEmail(true);
           toast.success("Confirme seu e-mail para ativar a conta.");
@@ -108,21 +109,16 @@ function AuthPage() {
     setCarregando(true);
 
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin,
+        },
       });
 
-      if (result.error) {
-        toast.error(mensagemErro(result.error, "Não foi possÃ­vel entrar com o Google."));
-        setCarregando(false);
-        return;
-      }
-
-      if (result.redirected) return;
-
-      void navigate({ to: "/modelos", replace: true });
+      if (error) throw error;
     } catch (err) {
-      toast.error(mensagemErro(err, "Não foi possÃ­vel entrar com o Google."));
+      toast.error(mensagemErro(err, "Não foi possível entrar com o Google."));
       setCarregando(false);
     }
   }
@@ -133,103 +129,107 @@ function AuthPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen overflow-hidden bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <main className="auth-pagina relative flex min-h-screen overflow-hidden bg-brand-gray-50 text-brand-navy dark:bg-brand-navy dark:text-brand-white">
+      <TracosAuth />
+
       <div className="absolute right-5 top-5 z-30 sm:right-8">
         <TemaToggle />
       </div>
       {/* Ãrea de apresentaÃ§Ã£o: visÃ­vel em telas maiores */}
-      <section className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[#fff7f6] dark:bg-slate-900 px-12 py-10 lg:flex xl:px-20">
-        <div className="absolute -left-32 top-1/4 size-80 rounded-full bg-red-100/70 blur-3xl" />
-        <div className="absolute -bottom-32 right-0 size-96 rounded-full bg-rose-100/70 blur-3xl" />
-
-        <div className="relative z-10">
+      <section className="auth-painel-apresentacao relative z-10 hidden w-1/2 flex-col px-8 py-9 lg:flex xl:px-16">
+        <div className="relative z-10 flex items-start justify-between gap-6">
           <Link
             to="/"
-            aria-label="Voltar para a pÃ¡gina inicial do DocFly"
+            aria-label="Voltar para a página inicial do FalaDoc"
             className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Marca tamanho="lg" />
           </Link>
+          <span className="auth-indicador hidden xl:inline-flex">ACESSO / 001</span>
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-lg py-12">
-          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-red-100 bg-white/80 dark:border-slate-700 dark:bg-slate-800/80 px-4 py-2 text-sm font-semibold text-primary shadow-sm">
-            <span className="flex size-6 items-center justify-center rounded-full bg-red-50 dark:bg-slate-700">
-              <FileText className="size-3.5" />
-            </span>
-            Seus documentos, de um jeito mais simples
+        <div className="relative z-10 mx-auto flex w-full max-w-xl flex-1 flex-col justify-center py-6 xl:py-8">
+          <div className="mb-4 flex items-center gap-3">
+            <SimboloFalaDoc className="auth-mascote pointer-events-none w-20 shrink-0 object-contain lg:w-24 xl:w-28" />
+            <span className="auth-indicador">ESTÚDIO FALADOC / DOCUMENTOS INTELIGENTES</span>
           </div>
 
-          <h2 className="max-w-lg text-4xl font-extrabold leading-tight tracking-tight text-foreground xl:text-5xl">
-            Menos trabalho manual.
-            <span className="mt-2 block text-primary">Mais tempo para você.</span>
-          </h2>
-
-          <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground xl:text-lg">
-            Organize seus modelos, preencha documentos com praticidade e mantenha tudo em um só
-            lugar.
-          </p>
-
-          <div className="mt-10 space-y-5">
-            <div className="flex items-center gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-red-100 bg-white text-primary shadow-sm dark:border-slate-700 dark:bg-slate-800">
-                <FileText className="size-5" />
+          <div>
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand-blue/20 bg-brand-white/80 px-4 py-2 text-sm font-semibold text-brand-blue-deep shadow-sm dark:border-brand-blue/25 dark:bg-brand-navy-soft/80 dark:text-brand-blue">
+              <span className="flex size-6 items-center justify-center rounded-full bg-brand-blue/10 dark:bg-brand-blue/15">
+                <FileText className="size-3.5" />
               </span>
-              <div>
-                <p className="font-semibold text-foreground">Seus modelos organizados</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Encontre seus documentos com facilidade.
-                </p>
+              Seus documentos, de um jeito mais simples
+            </div>
+
+            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-foreground xl:text-4xl">
+              Menos trabalho manual.
+              <span className="mt-1 block text-primary">Mais tempo para você.</span>
+            </h2>
+
+            <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground xl:text-base">
+              Organize seus modelos, preencha documentos com praticidade e mantenha tudo em um só
+              lugar.
+            </p>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:gap-5">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-brand-blue/15 bg-brand-white text-brand-blue-deep shadow-sm dark:border-brand-blue/25 dark:bg-brand-navy-card dark:text-brand-blue">
+                  <FileText className="size-5" />
+                </span>
+                <div>
+                  <p className="font-semibold text-foreground">Seus modelos organizados</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Encontre seus documentos com facilidade.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-brand-blue/15 bg-brand-white text-brand-blue-deep shadow-sm dark:border-brand-blue/25 dark:bg-brand-navy-card dark:text-brand-blue">
+                  <ShieldCheck className="size-5" />
+                </span>
+                <div>
+                  <p className="font-semibold text-foreground">Acesso à sua conta</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Entre com suas credenciais para acessar seus dados.
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-red-100 bg-white text-primary shadow-sm dark:border-slate-700 dark:bg-slate-800">
-                <ShieldCheck className="size-5" />
-              </span>
-              <div>
-                <p className="font-semibold text-foreground">Acesso à sua conta</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Entre com suas credenciais para acessar seus dados.
+            <div className="mt-6 rounded-2xl border border-brand-blue/20 bg-brand-white/80 p-4 shadow-sm backdrop-blur-sm dark:border-brand-blue/25 dark:bg-brand-navy-soft/80">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
+                <p className="text-sm leading-6 text-muted-foreground">
+                  Uma experiência pensada para tornar o preenchimento e a organização de documentos
+                  mais simples.
                 </p>
               </div>
             </div>
           </div>
-
-          <div className="mt-12 rounded-2xl border border-red-100/80 bg-white/80 dark:border-slate-700 dark:bg-slate-800/80 p-5 shadow-sm backdrop-blur-sm">
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
-              <p className="text-sm leading-6 text-muted-foreground">
-                Uma experiência pensada para tornar o preenchimento e a organização de documentos
-                mais simples.
-              </p>
-            </div>
-          </div>
         </div>
 
-        <p className="relative z-10 text-xs text-muted-foreground">DocFly · 2026</p>
+        <p className="relative z-10 text-xs text-muted-foreground">FalaDoc · 2026</p>
       </section>
 
       {/* Ãrea de autenticaÃ§Ã£o */}
-      <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden px-5 py-10 sm:px-8 lg:w-1/2 lg:px-12">
-        <div className="pointer-events-none absolute -right-28 -top-28 size-72 rounded-full bg-red-50 dark:bg-slate-700 blur-3xl lg:hidden" />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 size-72 rounded-full bg-rose-50 blur-3xl lg:hidden dark:bg-slate-800" />
-
+      <section className="relative z-10 flex min-h-screen w-full items-center justify-center px-5 py-10 sm:px-8 lg:w-1/2 lg:px-12">
         <div className="relative z-10 w-full max-w-md">
           {/* Marca para dispositivos menores */}
-          <div className="mb-9 flex justify-center lg:hidden">
+          <div className="mb-6 flex justify-center lg:hidden">
             <Link
               to="/"
-              aria-label="Voltar para a pÃ¡gina inicial do DocFly"
+              aria-label="Voltar para a página inicial do FalaDoc"
               className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Marca tamanho="lg" tagline />
             </Link>
           </div>
 
-          <div className="rounded-3xl border border-border/80 bg-white p-6 dark:border-slate-700 dark:bg-slate-900 shadow-[0_20px_70px_-25px_rgba(30,30,30,0.14)] sm:p-9">
+          <div className="rounded-3xl border border-border/80 bg-brand-white/95 p-6 shadow-[0_20px_70px_-30px_rgba(11,16,38,0.45)] backdrop-blur-xl dark:border-brand-navy-border dark:bg-brand-navy-soft/95 sm:p-9">
             <div className="mb-8">
-              <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-red-50 text-primary ring-1 ring-red-100 dark:bg-slate-800 dark:ring-slate-700">
+              <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-brand-blue/10 text-brand-blue-deep ring-1 ring-brand-blue/20 dark:bg-brand-navy-card dark:text-brand-blue dark:ring-brand-blue/25">
                 {modo === "entrar" ? (
                   <LockKeyhole className="size-6" />
                 ) : (
@@ -243,20 +243,25 @@ function AuthPage() {
 
               <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">
                 {modo === "entrar"
-                  ? "Entre para continuar usando o DocFly."
-                  : "Comece a organizar seus documentos com o DocFly."}
+                  ? "Entre para continuar usando o FalaDoc."
+                  : "Comece a organizar seus documentos com o FalaDoc."}
               </p>
             </div>
 
             {aguardandoEmail ? (
-              <div role="status" className="rounded-2xl border border-green-200 bg-green-50 p-5">
-                <div className="flex size-11 items-center justify-center rounded-full bg-white text-green-700 shadow-sm">
+              <div
+                role="status"
+                className="rounded-2xl border border-brand-blue/25 bg-brand-blue/10 p-5"
+              >
+                <div className="flex size-11 items-center justify-center rounded-full bg-brand-white text-brand-blue-deep shadow-sm">
                   <Mail className="size-5" />
                 </div>
 
-                <h2 className="mt-4 font-bold text-green-950">Confira seu e-mail</h2>
+                <h2 className="mt-4 font-bold text-brand-navy dark:text-brand-white">
+                  Confira seu e-mail
+                </h2>
 
-                <p className="mt-2 break-words text-sm leading-6 text-green-900">
+                <p className="mt-2 break-words text-sm leading-6 text-brand-navy dark:text-brand-white">
                   Enviamos um link de confirmaÃ§Ã£o para <strong>{email}</strong>. Abra a mensagem
                   para ativar sua conta e depois volte aqui para entrar.
                 </p>
@@ -292,7 +297,7 @@ function AuthPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="h-12 rounded-xl border-border bg-white pl-11 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm shadow-none transition-all placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-red-100 dark:focus-visible:ring-slate-700"
+                      className="h-12 rounded-xl border-border bg-brand-white pl-11 dark:border-brand-navy-border dark:bg-brand-navy-card dark:text-brand-white text-sm shadow-none transition-all placeholder:text-muted-foreground/70 focus-visible:border-brand-blue-deep focus-visible:ring-4 focus-visible:ring-brand-blue/20 dark:focus-visible:border-brand-blue-bright dark:focus-visible:ring-brand-blue/25"
                     />
                   </div>
                 </div>
@@ -318,7 +323,7 @@ function AuthPage() {
                       minLength={6}
                       value={senha}
                       onChange={(e) => setSenha(e.target.value)}
-                      className="h-12 rounded-xl border-border bg-white pl-11 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 pr-12 text-sm shadow-none transition-all placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-red-100 dark:focus-visible:ring-slate-700"
+                      className="h-12 rounded-xl border-border bg-brand-white pl-11 dark:border-brand-navy-border dark:bg-brand-navy-card dark:text-brand-white pr-12 text-sm shadow-none transition-all placeholder:text-muted-foreground/70 focus-visible:border-brand-blue-deep focus-visible:ring-4 focus-visible:ring-brand-blue/20 dark:focus-visible:border-brand-blue-bright dark:focus-visible:ring-brand-blue/25"
                     />
 
                     <button
@@ -326,7 +331,7 @@ function AuthPage() {
                       aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
                       aria-pressed={mostrarSenha}
                       onClick={() => setMostrarSenha((visivel) => !visivel)}
-                      className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-50 hover:text-primary dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-brand-blue/10 hover:text-brand-blue-deep dark:hover:bg-brand-navy-card dark:hover:text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {mostrarSenha ? (
                         <EyeOff className="size-[18px]" />
@@ -345,8 +350,9 @@ function AuthPage() {
 
                 <Button
                   type="submit"
+                  variant="cta"
                   disabled={carregando}
-                  className="h-12 w-full rounded-xl text-sm font-bold shadow-lg shadow-red-200/60 transition-all hover:shadow-red-200"
+                  className="h-12 w-full rounded-xl text-sm font-bold shadow-lg shadow-cta/25 transition-all hover:shadow-cta/30"
                 >
                   {carregando ? (
                     <>
@@ -376,7 +382,7 @@ function AuthPage() {
                   variant="outline"
                   disabled={carregando}
                   onClick={entrarComGoogle}
-                  className="relative h-12 w-full rounded-xl border border-gray-200 bg-white font-medium text-gray-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 shadow-sm transition-all duration-200 hover:border-red-200 hover:bg-red-50/50 hover:shadow-md dark:hover:border-slate-600 dark:hover:bg-slate-700"
+                  className="relative h-12 w-full rounded-xl border border-brand-gray-strong bg-brand-white font-medium text-brand-navy dark:border-brand-navy-border dark:bg-brand-navy-card dark:text-brand-white shadow-sm transition-all duration-200 hover:border-brand-blue/35 hover:bg-brand-blue/5 hover:shadow-md dark:hover:border-brand-blue/40 dark:hover:bg-brand-navy-card"
                 >
                   {carregando ? (
                     <Loader2 className="!size-5 animate-spin" />
@@ -420,7 +426,7 @@ function AuthPage() {
                     type="button"
                     onClick={alternarModo}
                     disabled={carregando}
-                    className="mt-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-bold text-primary transition-colors hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                    className="mt-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-bold text-brand-blue-deep transition-colors hover:text-brand-blue dark:text-brand-blue dark:hover:text-brand-blue-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
                   >
                     {modo === "entrar" ? "Criar uma conta agora" : "Entrar na minha conta"}
                     <ArrowRight className="size-4" />
@@ -436,7 +442,7 @@ function AuthPage() {
           </div>
 
           <p className="mt-4 text-center text-xs text-muted-foreground">
-            Ao continuar, você acessa os serviços do DocFly.
+            Ao continuar, você acessa os serviços do FalaDoc.
           </p>
         </div>
       </section>

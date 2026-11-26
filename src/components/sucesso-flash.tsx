@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 
 /** Feedback discreto de conclusão: aparece, marca o check e some sozinho. */
-export function SucessoFlash({
-  mensagem,
-  aoFim,
-}: {
-  mensagem: string | null;
-  aoFim?: () => void;
-}) {
+export function SucessoFlash({ mensagem, aoFim }: { mensagem: string | null; aoFim?: () => void }) {
   const [visivel, setVisivel] = useState(false);
 
   useEffect(() => {
@@ -28,8 +22,8 @@ export function SucessoFlash({
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-4"
     >
-      <div className="voza-sucesso flex items-center gap-2.5 rounded-full border border-primary/25 bg-card/95 px-4 py-2 shadow-xl backdrop-blur">
-        <span className="grid size-6 place-items-center rounded-full bg-primary/15 text-primary">
+      <div className="voza-sucesso flex items-center gap-2.5 rounded-full border border-cta/30 bg-card/95 px-4 py-2 shadow-xl backdrop-blur">
+        <span className="grid size-6 place-items-center rounded-full bg-cta/15 text-brand-orange-deep dark:text-brand-orange">
           <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden>
             <path
               className="voza-check-traco"
